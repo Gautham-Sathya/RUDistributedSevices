@@ -1,12 +1,9 @@
-const cors = require('cors');
-app.use(cors({
-  origin: 'http://localhost:5173', // frontend URL
-  credentials: true
-}));
+
 // src/server.js
 require('dotenv').config();
 
 const express = require('express');
+const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
@@ -15,6 +12,10 @@ const { startInstance, stopInstance } = require('./tensordock');
 const { startCreditRefreshJob, startBillingJob } = require('./jobs');
 
 const app = express();
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true
+}));
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
