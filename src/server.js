@@ -1,3 +1,8 @@
+const cors = require('cors');
+app.use(cors({
+  origin: 'http://localhost:5173', // frontend URL
+  credentials: true
+}));
 // src/server.js
 require('dotenv').config();
 
