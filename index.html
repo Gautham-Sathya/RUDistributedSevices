@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rutgers Distributed Services - Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .bg-rutgers-red { background-color: #cc0033; }
+        .hover-bg-rutgers-dark:hover { background-color: #a30029; }
+        .btn-gradient {
+            background: linear-gradient(to right, #cc0033, #e60039);
+            box-shadow: 0 10px 20px rgba(204, 0, 51, 0.35);
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(to right, #b8002d, #d40035);
+        }
+        .input-group {
+            transition: all 0.2s ease;
+        }
+        .input-group:focus-within {
+            border-color: #cc0033;
+            box-shadow: 0 0 0 3px rgba(204, 0, 51, 0.12);
+        }
+        .input-group i {
+            transition: color 0.2s ease;
+        }
+        .input-group:focus-within i {
+            color: #cc0033;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row h-auto md:min-h-[560px]">
+        <div class="md:w-1/2 bg-rutgers-red p-10 text-white flex flex-col justify-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-black/10 rounded-full translate-x-1/3 translate-y-1/3"></div>
+
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="mb-6 inline-block">
+                    <svg width="160" height="110" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-lg">
+                        <rect x="5" y="40" width="55" height="35" rx="4" fill="white"/>
+                        <rect x="10" y="45" width="45" height="20" rx="2" fill="#cc0033"/>
+                        <line x1="15" y1="53" x2="48" y2="53" stroke="white" stroke-width="2"/>
+                        <line x1="15" y1="59" x2="40" y2="59" stroke="white" stroke-width="2"/>
+                        <rect x="25" y="78" width="15" height="4" rx="2" fill="white"/>
+                        <path d="M80 45
+                                 C75 45, 70 49, 70 54
+                                 C70 58, 73 61, 77 62
+                                 C78 65, 82 67, 86 67
+                                 C91 67, 95 64, 96 60
+                                 C100 59, 103 56, 103 52
+                                 C103 47, 99 43, 93 43
+                                 C90 40, 86 39, 82 41Z"
+                              fill="white"/>
+
+                        <line x1="60" y1="57" x2="72" y2="57" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="100" y1="57" x2="115" y2="57" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <rect x="115" y="25" width="40" height="60" rx="5" stroke="white" stroke-width="2.5" fill="none"/>
+                        <line x1="118" y1="40" x2="152" y2="40" stroke="white" stroke-width="2" stroke-opacity="0.8"/>
+                        <line x1="118" y1="52" x2="152" y2="52" stroke="white" stroke-width="2" stroke-opacity="0.8"/>
+                        <line x1="118" y1="64" x2="145" y2="64" stroke="white" stroke-width="2" stroke-opacity="0.8"/>
+                        <circle cx="147" cy="64" r="3" fill="#22c55e"/>
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl md:text-3xl font-bold mb-2 tracking-tight">
+                    Rutgers Distributed Services
+                </h1>
+                <p class="text-sm md:text-base text-white/90 mb-6 max-w-xs">
+                    Sign in to access GPU and VM instances provisioned for your course and projects.
+                </p>
+            </div>
+        </div>
+
+        <div class="md:w-1/2 p-8 md:p-10 flex flex-col justify-center">
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-900 mb-2">
+                Sign in
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">
+                Use your email to access your dashboard.
+            </p>
+
+            <form class="space-y-5" onsubmit="handleLogin(event)">
+                <div class="space-y-1">
+                    <label for="email" class="block text-xs font-medium text-gray-600 uppercase tracking-wide">
+                        Email
+                    </label>
+                    <div class="input-group flex items-center gap-2 border rounded-lg px-3 py-2 bg-gray-50">
+                        <i class="fas fa-user text-gray-400"></i>
+                        <input
+                            id="email"
+                            type="email"
+                            required
+                            class="w-full bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400"
+                            placeholder="you@domain.com"
+                        />
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="password" class="block text-xs font-medium text-gray-600 uppercase tracking-wide">
+                        Password
+                    </label>
+                    <div class="input-group flex items-center gap-2 border rounded-lg px-3 py-2 bg-gray-50">
+                        <i class="fas fa-lock text-gray-400"></i>
+                        <input
+                            id="password"
+                            type="password"
+                            required
+                            class="w-full bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400"
+                            placeholder="Enter your password"
+                        />
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-gradient w-full rounded-full text-sm font-semibold text-white py-2.5 mt-2 flex items-center justify-center gap-2 hover-bg-rutgers-dark transition-colors"
+                >
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span>Sign in</span>
+                </button>
+            </form>
+
+            <div class="flex items-center justify-between mt-4 text-xs text-gray-600">
+                <button type="button" onclick="window.location.href='register.html'" class="hover:text-rutgers-red">
+                    New user?
+                </button>
+                <button type="button" onclick="window.location.href='forgot.html'" class="hover:text-rutgers-red">
+                    Forget login?
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                alert('Please enter both email and password.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    alert(data.error || 'Login failed');
+                    return;
+                }
+
+                localStorage.setItem('rdcs_token', data.token);
+                localStorage.setItem('rdcs_user', JSON.stringify(data.account));
+                window.location.href = 'dashboard.html';
+            } catch (e) {
+                console.error(e);
+                alert('Could not reach the backend. Make sure the server is running on http://localhost:3000');
+            }
+        }
+    </script>
+</body>
+</html>
