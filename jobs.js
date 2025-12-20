@@ -1,14 +1,13 @@
-// src/jobs.js
+
 const cron = require('node-cron');
 const db = require('./db');
 const { stopInstance } = require('./tensordock');
 
 function startCreditRefreshJob() {
-  // Every 12 hours, add +3 credits to EVERY account.
-  // For testing you can change to '*/2 * * * *' (every 2 min)
+
   cron.schedule('0 */12 * * *', async () => {
     try {
-      // Update credits and record a matching ledger entry
+   
       const res = await db.query(
         `
         WITH upd AS (
@@ -33,7 +32,7 @@ function startCreditRefreshJob() {
 async function billRunningVMs() {
   const now = new Date();
 
-  // Running VMs joined with user + plan credit rates
+
   const { rows } = await db.query(
     `
     SELECT
@@ -86,7 +85,7 @@ async function billRunningVMs() {
         `[billing] billed ${needed} credits for vm ${row.id} (hours=${wholeHours}), account ${row.account_id} now has ${newCredits}`
       );
     } else {
-      // Not enough to cover full hours, burn remaining credits and shut down
+
       await db.query('UPDATE account SET credits = 0 WHERE id = $1', [row.account_id]);
       await db.query('UPDATE virtual_machine SET state = $1 WHERE id = $2', ['stopping', row.id]);
 
@@ -100,7 +99,7 @@ async function billRunningVMs() {
 }
 
 function startBillingJob() {
-  // Top of every hour; for faster demos change to '*/5 * * * *' (every 5 min)
+
   cron.schedule('0 * * * *', async () => {
     try {
       await billRunningVMs();
