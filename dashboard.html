@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rutgers Distributed Services - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .bg-rutgers-red { background-color: #cc0033; }
+        .text-rutgers-red { color: #cc0033; }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 18px -6px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-rutgers-red text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo + title -->
+                <a href="dashboard.html" class="flex items-center space-x-3 group">
+                    <div class="bg-white/10 p-2 rounded-lg group-hover:bg-white/20 transition-colors">
+                        <!-- New logo: computer -> cloud -> server -->
+                        <svg width="60" height="40" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Monitor -->
+                            <rect x="5" y="40" width="55" height="35" rx="4" fill="white"/>
+                            <rect x="10" y="45" width="45" height="20" rx="2" fill="#cc0033"/>
+                            <line x1="15" y1="53" x2="48" y2="53" stroke="white" stroke-width="2"/>
+                            <line x1="15" y1="59" x2="40" y2="59" stroke="white" stroke-width="2"/>
+                            <rect x="25" y="78" width="15" height="4" rx="2" fill="white"/>
+
+                            <!-- Cloud -->
+                            <path d="M80 45
+                                     C75 45, 70 49, 70 54
+                                     C70 58, 73 61, 77 62
+                                     C78 65, 82 67, 86 67
+                                     C91 67, 95 64, 96 60
+                                     C100 59, 103 56, 103 52
+                                     C103 47, 99 43, 93 43
+                                     C90 40, 86 39, 82 41Z"
+                                  fill="white"/>
+
+                            <!-- Links -->
+                            <line x1="60" y1="57" x2="72" y2="57" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <line x1="100" y1="57" x2="115" y2="57" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Server -->
+                            <rect x="115" y="25" width="40" height="60" rx="5" stroke="white" stroke-width="2.5" fill="none"/>
+                            <line x1="118" y1="40" x2="152" y2="40" stroke="white" stroke-width="2" stroke-opacity="0.85"/>
+                            <line x1="118" y1="52" x2="152" y2="52" stroke="white" stroke-width="2" stroke-opacity="0.85"/>
+                            <line x1="118" y1="64" x2="145" y2="64" stroke="white" stroke-width="2" stroke-opacity="0.85"/>
+                            <circle cx="147" cy="64" r="3" fill="#22c55e"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-lg sm:text-xl font-semibold tracking-tight">Rutgers Distributed Services</span>
+                        <span class="text-xs sm:text-sm text-white/80 tracking-wide uppercase">GPU & VM Platform</span>
+                    </div>
+                </a>
+
+                <!-- Right -->
+                <div class="flex items-center space-x-3 md:space-x-4">
+                    <div class="flex items-center bg-black/20 px-4 py-2 rounded-full border border-white/10">
+                        <i class="fas fa-coins text-yellow-400 mr-2"></i>
+                        <span class="font-semibold text-lg" id="credit-display">6</span>
+                        <span class="text-xs ml-1 opacity-80 uppercase tracking-wider font-semibold hidden sm:inline">Credits</span>
+                    </div>
+
+                    <div class="hidden sm:flex flex-col text-right">
+                        <span class="text-[11px] uppercase tracking-wide text-white/70">Signed in as</span>
+                        <span id="user-email" class="text-sm font-semibold">user@rutgers.edu</span>
+                    </div>
+
+                    <button onclick="logout()" class="flex items-center bg-white text-rutgers-red hover:bg-gray-100 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="flex-1">
+        <!-- Hero -->
+        <section class="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex flex-col lg:flex-row items-center gap-10">
+                <div class="flex-1 space-y-4 sm:space-y-6">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs sm:text-sm mb-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+                        <span class="font-medium tracking-wide">All GPU nodes available</span>
+                    </div>
+                    <p id="welcome-text" class="text-sm sm:text-base text-gray-200">
+                        Welcome back, <span id="welcome-name" class="font-semibold text-yellow-300">User</span>!
+                    </p>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                        Select and deploy <span class="text-yellow-400">RTX 4090 · 5090 · H100</span> instances.
+                    </h1>
+                    <p class="text-sm sm:text-base text-gray-300 max-w-xl">
+                        Your current credit balance is applied at deployment. Choose the GPU profile that best matches your workload.
+                    </p>
+                </div>
+
+                <div class="flex-1 max-w-md w-full">
+                    <div class="bg-white/5 rounded-2xl border border-white/10 backdrop-blur shadow-2xl p-6 sm:p-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-gray-400">Account</p>
+                                <p class="text-lg font-semibold mt-1" id="user-email-summary">user@rutgers.edu</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs uppercase tracking-wide text-gray-400">Credits</p>
+                                <p class="text-2xl font-bold text-yellow-400" id="hero-credits">6</p>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400">
+                            Credits are deducted immediately when you deploy an instance based on its hourly rate.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Plans -->
+        <section class="py-10 sm:py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">GPU Profiles</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Costs below are billed in credits per hour. Your current balance is shown in the header.
+                    </p>
+                </div>
+
+                <div id="plans-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+
+                <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-gray-900">My VMs</h3>
+                            <button onclick="refreshAll()" class="text-xs font-semibold text-rutgers-red hover:underline">Refresh</button>
+                        </div>
+                        <div id="owned-vms" class="text-sm text-gray-700">Loading…</div>
+
+                        <div class="mt-5 pt-4 border-t border-gray-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-gray-900">Available VMs</h4>
+                                <span class="text-[11px] text-gray-500">Start a specific VM from the pool</span>
+                            </div>
+                            <div id="available-vms" class="text-sm text-gray-700">Loading…</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-5">
+                        <h3 class="text-lg font-bold text-gray-900 mb-3">Credit Activity</h3>
+                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                            <div class="flex-1">
+                                <label class="block text-xs font-medium text-gray-600 uppercase tracking-wide">Redeem amount</label>
+                                <input id="redeem-amount" type="number" min="1" step="1" value="1" class="mt-1 w-full border rounded-lg px-3 py-2 text-sm" />
+                            </div>
+                            <button onclick="redeemCredits()" class="px-4 py-2.5 rounded-full bg-rutgers-red text-white text-sm font-semibold hover:bg-red-700 transition-colors">
+                                Redeem credits
+                            </button>
+                        </div>
+                        <div id="tx-list" class="mt-4 text-sm text-gray-700">Loading…</div>
+                        <p class="mt-3 text-[11px] text-gray-500">Every account receives +3 credits automatically every 12 hours.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Connection Modal -->
+    <div id="details-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4">
+            <div class="flex justify-between items-start px-6 pt-6 pb-3 border-b border-gray-100">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900" id="connect-title">Connection Details</h3>
+                    <p class="text-xs text-gray-500 mt-1" id="connect-subtitle">Use these details to connect to your instance.</p>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="px-6 py-4 space-y-3 text-sm text-gray-800">
+                <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                    <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">RDP Address</p>
+                    <p class="font-mono text-sm" id="connect-rdp">38.224.253.240</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Username</p>
+                        <p class="font-mono text-sm" id="connect-user">user</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Password</p>
+                        <p class="font-mono text-sm" id="connect-pass">Rudcs@4090</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                    <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Specs</p>
+                    <p class="text-sm">4 vCPUs, 16GB RAM, 100GB NVMe SSD Storage</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900" id="connect-help">
+                    If you don't see an address yet, add your TensorDock API key in <span class="font-mono">.env</span> so the backend can fetch the instance IP and port forwards.
+                </div>
+            </div>
+            <div class="px-6 pb-5 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-white bg-rutgers-red rounded-full hover:bg-red-700 transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getToken() {
+            return localStorage.getItem('rdcs_token') || '';
+        }
+
+        function getDisplayName(email) {
+            return localStorage.getItem('rdcs_display_name') || (email?.includes('@') ? email.split('@')[0] : 'User');
+        }
+
+        async function apiFetch(path, options = {}) {
+            const token = getToken();
+            const headers = {
+                ...(options.headers || {}),
+                ...(token ? { Authorization: `Bearer ${token}` } : {})
+            };
+
+            const res = await fetch(path, { ...options, headers });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data?.error || `Request failed (${res.status})`);
+                err.status = res.status;
+                err.data = data;
+                throw err;
+            }
+            return data;
+        }
+
+        function setCreditsUI(credits) {
+            const creditEls = [document.getElementById('credit-display'), document.getElementById('hero-credits')];
+            creditEls.forEach(el => { if (el) el.innerText = credits; });
+        }
+
+        function requireAuthOrRedirect() {
+            if (!getToken()) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function boot() {
+            if (!requireAuthOrRedirect()) return;
+            try {
+                const me = await apiFetch('/api/account/me');
+                localStorage.setItem('rdcs_user', JSON.stringify(me));
+
+                const email = me.email || 'user@rutgers.edu';
+                const name = getDisplayName(email);
+
+                document.getElementById('user-email').innerText = email;
+                document.getElementById('user-email-summary').innerText = email;
+                document.getElementById('welcome-name').innerText = name;
+                setCreditsUI(me.credits);
+
+                await Promise.all([renderPlans(), renderVMs(), renderTransactions()]);
+            } catch (e) {
+                console.error(e);
+                // Expired token or server down
+                logout();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', boot);
+
+        function logout() {
+            localStorage.removeItem('rdcs_user');
+            localStorage.removeItem('rdcs_token');
+            localStorage.removeItem('rdcs_display_name');
+            window.location.href = 'index.html';
+        }
+
+        function open5090Details() {
+            const modal = document.getElementById('details-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('details-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openModal() {
+            const modal = document.getElementById('details-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function showConnectModal(title, connect) {
+            document.getElementById('connect-title').innerText = title || 'Connection Details';
+            const rdpEl = document.getElementById('connect-rdp');
+            const helpEl = document.getElementById('connect-help');
+
+            const ip = connect?.ipAddress;
+            const rdpPort = connect?.rdpPort;
+            if (ip && rdpPort) {
+                rdpEl.innerText = `${ip}:${rdpPort}`;
+                helpEl.innerText = 'Use Microsoft Remote Desktop (or any RDP client) and connect to the address above.';
+            } else if (ip) {
+                rdpEl.innerText = ip;
+                helpEl.innerText = 'Port forwards were not returned by the provider API. Check your TensorDock networking settings for the RDP port.';
+            } else {
+                rdpEl.innerText = '—';
+                helpEl.innerHTML = 'If you don\'t see an address yet, add your TensorDock API key in <span class="font-mono">.env</span> so the backend can fetch the instance IP and port forwards.';
+            }
+            openModal();
+        }
+
+        async function refreshAll() {
+            await boot();
+        }
+
+        function planCardIcon(gpu) {
+            const g = (gpu || '').toLowerCase();
+            if (g.includes('h100')) return '<i class="fas fa-fire-flame-curved text-emerald-500"></i>';
+            if (g.includes('5090')) return '<i class="fas fa-star text-yellow-500"></i>';
+            return '<i class="fas fa-feather text-indigo-500"></i>';
+        }
+
+        async function renderPlans() {
+            const container = document.getElementById('plans-container');
+            container.innerHTML = '';
+
+            const plans = await apiFetch('/api/plans');
+            const me = await apiFetch('/api/account/me');
+            setCreditsUI(me.credits);
+
+            plans.forEach((p) => {
+                const canDeploy = me.credits >= p.credits_per_hour;
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-md border border-gray-200 card-hover transition-transform';
+                card.innerHTML = `
+                    <div class="px-5 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs uppercase tracking-wide text-gray-500">Profile</p>
+                            <h3 class="text-xl font-semibold text-gray-900">${p.gpu_model}</h3>
+                            <p class="text-xs text-gray-500 mt-1">${p.name}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center">
+                            ${planCardIcon(p.gpu_model)}
+                        </div>
+                    </div>
+                    <div class="px-5 py-4 space-y-2 text-sm text-gray-600">
+                        <p><span class="font-semibold text-gray-800">Cost:</span> ${p.credits_per_hour} credit(s) / hour</p>
+                        <p class="text-xs text-gray-500">Deployment claims an available VM of this profile and starts it.</p>
+                    </div>
+                    <div class="px-5 pb-5 flex flex-col gap-2">
+                        <button ${canDeploy ? '' : 'disabled'}
+                            class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-full ${canDeploy ? 'bg-rutgers-red text-white hover:bg-red-700' : 'bg-gray-200 text-gray-500 cursor-not-allowed'} text-sm font-semibold transition-colors"
+                            onclick="deployPlan(${p.id}, ${p.credits_per_hour})"
+                        >
+                            <i class="fas ${canDeploy ? 'fa-rocket' : 'fa-ban'} mr-2"></i>
+                            ${canDeploy ? 'Deploy' : 'Insufficient credits'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function renderVMs() {
+            const holder = document.getElementById('owned-vms');
+            const availHolder = document.getElementById('available-vms');
+            const vms = await apiFetch('/api/vms');
+            const ownedList = vms.owned || [];
+            const availableList = vms.available || [];
+
+            holder.innerHTML = ownedList.length ? ownedList.map((vm) => {
+                const isRunning = vm.state === 'running';
+                const actions = isRunning
+                    ? `
+                      <button class="px-3 py-1.5 rounded-full bg-gray-900 text-white text-xs font-semibold" onclick="openConnect(${vm.id}, '${(vm.label || ('VM #' + vm.id)).replace(/'/g, "\\'")}')">Connect</button>
+                      <button class="px-3 py-1.5 rounded-full bg-gray-200 text-gray-900 text-xs font-semibold" onclick="stopVM(${vm.id})">Stop</button>
+                    `
+                    : `<span class="text-xs text-gray-500">State: ${vm.state}</span>`;
+                return `
+                    <div class="flex items-center justify-between border-b py-3 last:border-b-0">
+                        <div>
+                            <div class="font-semibold">${vm.label || ('VM #' + vm.id)}</div>
+                            <div class="text-xs text-gray-500">${vm.plan_name} • ${vm.gpu_model} • ${vm.credits_per_hour} cr/hr</div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-semibold ${isRunning ? 'text-emerald-600' : 'text-gray-600'}">${vm.state}</span>
+                            ${actions}
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p class="text-gray-500">No VMs claimed yet.</p>';
+
+            // Available pool list (choose a specific VM)
+            if (availHolder) {
+                availHolder.innerHTML = availableList.length ? availableList.map((vm) => {
+                    return `
+                      <div class="flex items-center justify-between border-b py-3 last:border-b-0">
+                        <div>
+                          <div class="font-semibold">${vm.label || ('VM #' + vm.id)}</div>
+                          <div class="text-xs text-gray-500">${vm.plan_name} • ${vm.gpu_model} • ${vm.credits_per_hour} cr/hr</div>
+                        </div>
+                        <button class="px-3 py-1.5 rounded-full bg-rutgers-red text-white text-xs font-semibold hover:bg-red-700" onclick="startSpecificVM(${vm.id}, '${(vm.label || ('VM #' + vm.id)).replace(/'/g, "\\'")}')">Start</button>
+                      </div>
+                    `;
+                }).join('') : '<p class="text-gray-500">No VMs available right now.</p>';
+            }
+        }
+
+        async function renderTransactions() {
+            const holder = document.getElementById('tx-list');
+            const tx = await apiFetch('/api/account/transactions');
+            if (!tx.length) {
+                holder.innerHTML = '<p class="text-gray-500">No credit activity yet.</p>';
+                return;
+            }
+
+            holder.innerHTML = `
+                <div class="space-y-2">
+                    ${tx.slice(0, 10).map((t) => {
+                        const sign = t.delta > 0 ? '+' : '';
+                        const when = new Date(t.created_at).toLocaleString();
+                        return `
+                            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                                <div>
+                                    <div class="text-xs text-gray-500">${when}</div>
+                                    <div class="text-sm font-medium">${t.reason}</div>
+                                </div>
+                                <div class="font-mono font-semibold ${t.delta >= 0 ? 'text-emerald-700' : 'text-red-700'}">${sign}${t.delta}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function deployPlan(planId, costPerHour) {
+            if (!requireAuthOrRedirect()) return;
+            try {
+                // Pick a stopped/unassigned VM matching the plan
+                const vms = await apiFetch('/api/vms');
+                const candidate = (vms.available || []).find((vm) => vm.plan_id === planId);
+                if (!candidate) {
+                    alert('No available VM for this profile right now.');
+                    return;
+                }
+
+                const out = await apiFetch(`/api/vms/${candidate.id}/start`, { method: 'POST' });
+                if (typeof out?.credits === 'number') setCreditsUI(out.credits);
+                await Promise.all([renderTransactions(), renderVMs(), renderPlans()]);
+                showConnectModal(`Connect: ${candidate.label || ('VM #' + candidate.id)}`, out.connect);
+            } catch (e) {
+                console.error(e);
+                alert(e?.data?.error || e.message || 'Deploy failed');
+            }
+        }
+
+        async function startSpecificVM(vmId, label) {
+            if (!requireAuthOrRedirect()) return;
+            try {
+                const out = await apiFetch(`/api/vms/${vmId}/start`, { method: 'POST' });
+                if (typeof out?.credits === 'number') setCreditsUI(out.credits);
+                await Promise.all([renderTransactions(), renderVMs(), renderPlans()]);
+                showConnectModal(`Connect: ${label || ('VM #' + vmId)}`, out.connect);
+            } catch (e) {
+                console.error(e);
+                alert(e?.data?.error || e.message || 'Start failed');
+            }
+        }
+
+        async function openConnect(vmId, label) {
+            if (!requireAuthOrRedirect()) return;
+            try {
+                const out = await apiFetch(`/api/vms/${vmId}/connect`);
+                showConnectModal(`Connect: ${label || ('VM #' + vmId)}`, out);
+            } catch (e) {
+                console.error(e);
+                alert(e?.data?.error || e.message || 'Could not fetch connection info');
+            }
+        }
+
+        async function stopVM(vmId) {
+            if (!requireAuthOrRedirect()) return;
+            try {
+                await apiFetch(`/api/vms/${vmId}/stop`, { method: 'POST' });
+                alert('VM stopping…');
+                await renderVMs();
+            } catch (e) {
+                console.error(e);
+                alert(e?.data?.error || e.message || 'Stop failed');
+            }
+        }
+
+        async function redeemCredits() {
+            if (!requireAuthOrRedirect()) return;
+            const amt = parseInt(document.getElementById('redeem-amount').value, 10);
+            if (!Number.isInteger(amt) || amt <= 0) {
+                alert('Enter a valid redeem amount.');
+                return;
+            }
+            try {
+                const out = await apiFetch('/api/account/redeem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amt })
+                });
+                setCreditsUI(out.credits);
+                await renderTransactions();
+                await renderPlans();
+            } catch (e) {
+                console.error(e);
+                alert(e?.data?.error || e.message || 'Redeem failed');
+            }
+        }
+    </script>
+</body>
+</html>
