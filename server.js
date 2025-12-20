@@ -1,5 +1,4 @@
 
-// src/server.js
 require('dotenv').config();
 
 const express = require('express');
@@ -15,17 +14,12 @@ const { startInstance, stopInstance, getInstance } = require('./tensordock');
 const { startCreditRefreshJob, startBillingJob } = require('./jobs');
 
 const app = express();
-// Dev-friendly CORS:
-// - If you serve the frontend from this same Express server, you won't need CORS.
-// - If you open the HTML files directly (file://) or host them elsewhere during development,
-//   this will still allow requests.
+
 app.use(cors({
   origin: true,
   credentials: true
 }));
 app.use(express.json());
-
-// Serve the static frontend from the project root (index.html, register.html, etc.)
 app.use(express.static(path.join(__dirname, '..')));
 
 const PORT = process.env.PORT || 3000;
@@ -34,8 +28,6 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function ensureSchema() {
-  // Minimal runtime migration so "npm start" works after you run schema.sql.
-  // Safe to re-run on every boot.
   await db.query(
     `
     CREATE TABLE IF NOT EXISTS credit_transaction (
@@ -49,8 +41,6 @@ async function ensureSchema() {
     `
   );
 }
-
-// Small helpers
 function createToken(account) {
   return jwt.sign(
     { id: account.id, email: account.email, role: account.role },
@@ -75,22 +65,12 @@ function authMiddleware(req, res, next) {
     return res.status(401).json({ error: 'invalid or expired token' });
   }
 }
-
-// Health check
 app.get('/health', (req, res) => {
   res.json({ ok: true });
 });
-
-// Convenience route so visiting http://localhost:3000 loads the app
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
-
-/**
- * Registration
- * - duplicate email check
- * - scarletmail domain => Student role + 3 credits
- */
 app.post('/api/auth/register', async (req, res) => {
   const { email, password } = req.body || {};
 
@@ -116,7 +96,6 @@ app.post('/api/auth/register', async (req, res) => {
 
     const isScarlet = trimmedEmail.endsWith('@scarletmail.rutgers.edu');
     const role = isScarlet ? 'Student' : 'Customer';
-    // Per request: everyone starts with 3 credits (and will receive +3 every 12 hours)
     const initialCredits = 3;
 
     const hash = await bcrypt.hash(password, 10);
@@ -144,10 +123,6 @@ app.post('/api/auth/register', async (req, res) => {
   }
 });
 
-/**
- * Login
- * - checks credentials against database
- */
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body || {};
 
@@ -190,10 +165,6 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-/**
- * Credit check
- * - returns credits for logged-in user
- */
 app.get('/api/account/credits', authMiddleware, async (req, res) => {
   try {
     const { rows, rowCount } = await db.query(
@@ -212,9 +183,6 @@ app.get('/api/account/credits', authMiddleware, async (req, res) => {
   }
 });
 
-/**
- * "Me" endpoint - useful for front-end bootstrapping.
- */
 app.get('/api/account/me', authMiddleware, async (req, res) => {
   try {
     const { rows, rowCount } = await db.query(
@@ -228,12 +196,6 @@ app.get('/api/account/me', authMiddleware, async (req, res) => {
     return res.status(500).json({ error: 'server error' });
   }
 });
-
-/**
- * Redeem credits
- * - Deducts credits and records a ledger entry.
- * Body: { amount?: number, reason?: string }
- */
 app.post('/api/account/redeem', authMiddleware, async (req, res) => {
   const amount = Number(req.body?.amount ?? 1);
   const reason = String(req.body?.reason ?? 'redeem credits').slice(0, 200);
@@ -282,10 +244,6 @@ app.post('/api/account/redeem', authMiddleware, async (req, res) => {
     client.release();
   }
 });
-
-/**
- * Ledger for debugging / UI
- */
 app.get('/api/account/transactions', authMiddleware, async (req, res) => {
   try {
     const { rows } = await db.query(
@@ -304,11 +262,6 @@ app.get('/api/account/transactions', authMiddleware, async (req, res) => {
     return res.status(500).json({ error: 'server error' });
   }
 });
-
-/**
- * Plans / "availability list"
- * - public endpoint for listing plans
- */
 app.get('/api/plans', async (req, res) => {
   try {
     const { rows } = await db.query(
@@ -329,12 +282,6 @@ app.get('/api/plans', async (req, res) => {
     return res.status(500).json({ error: 'server error' });
   }
 });
-
-/**
- * VM list
- * - returns VMs owned by the user
- * - and VMs that are unassigned (available for claim)
- */
 app.get('/api/vms', authMiddleware, async (req, res) => {
   try {
     const owned = await db.query(
@@ -387,12 +334,7 @@ app.get('/api/vms', authMiddleware, async (req, res) => {
     return res.status(500).json({ error: 'server error' });
   }
 });
-
-/**
- * Start VM
- * - front end passes vm id
- * - backend checks credits, claims VM if free, calls TensorDock
- */
+ 
 app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
   const vmId = parseInt(req.params.id, 10);
   if (Number.isNaN(vmId)) {
@@ -421,9 +363,9 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
   const vm = vmRes.rows[0];
 
   try {
-    // 1) Load VM + plan rate
+  
 
-    // 2) Ownership / availability checks
+
     if (vm.account_id && vm.account_id !== accountId) {
       return res.status(403).json({ error: 'vm belongs to another user' });
     }
@@ -433,8 +375,7 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
       return res.status(400).json({ error: `vm is already ${vm.state}` });
     }
 
-    // If this VM isn't assigned yet, we will claim it now (atomic)
-    // Also move it to 'starting' immediately so it won't be double-claimed.
+  
     const claimRes = await db.query(
       `
       UPDATE virtual_machine
@@ -453,7 +394,7 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
       return res.status(409).json({ error: 'vm could not be claimed (try again)' });
     }
 
-    // 3) Credit check (reserve 1 hour up front)
+ //) Credit check
     const acctRes = await db.query(`SELECT id, credits FROM account WHERE id = $1`, [accountId]);
     if (acctRes.rowCount === 0) return res.status(404).json({ error: 'account not found' });
 
@@ -469,7 +410,7 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
       return res.status(402).json({ error: 'not enough credits to start this vm' });
     }
 
-    // Deduct now + ledger it
+    // Deduct
     await db.query(`UPDATE account SET credits = credits - $1 WHERE id = $2`, [rate, accountId]);
     await db.query(
       `
@@ -480,10 +421,10 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
     );
     
 
-    // 4) Call TensorDock to start the VM
+    // Call TensorDock
     const td = await tensordock.startInstance(vm.tensordock_instance_id);
     if (!td?.ok) {
-      // revert claim + refund
+      // revert claim 
       await db.query(`UPDATE account SET credits = credits + $1 WHERE id = $2`, [rate, accountId]);
       await db.query(
         `
@@ -504,7 +445,7 @@ app.post('/api/vms/:id/start', authMiddleware, async (req, res) => {
         return res.status(500).json({ error: 'IP Address: 38.224.253.240 \nUser: user \nPassword: Rudcs@4090' }); 
            }
 
-    // 5) Mark running
+    // Mark running
     await db.query(`UPDATE virtual_machine SET state='running' WHERE id=$1`, [vmId]);
 
     return res.json({
