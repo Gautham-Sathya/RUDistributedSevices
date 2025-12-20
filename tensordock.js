@@ -1,4 +1,4 @@
-// src/tensordock.js
+
 const axios = require('axios');
 
 const BASE_URL = (process.env.TENSORDOCK_BASE_URL || 'https://dashboard.tensordock.com').replace(/\/+$/, '');
@@ -6,7 +6,7 @@ const API_KEY = process.env.TENSORDOCK_API_KEY || '';
 
 function tdConfig() {
   return {
-    timeout: 15000, // 15s hard timeout to prevent "starting forever"
+    timeout: 15000, 
     headers: {
       Authorization: `Bearer ${API_KEY}`,
       Accept: 'application/json'
@@ -15,7 +15,6 @@ function tdConfig() {
 }
 
 async function getInstance(instanceId) {
-  // Mock mode: return a predictable placeholder so the UI can still show a "connect" panel.
   if (!API_KEY) {
     console.log('[tensordock] mock get instance', instanceId);
     return {
@@ -30,14 +29,12 @@ async function getInstance(instanceId) {
     };
   }
 
-  // TensorDock v2 docs: GET /api/v2/instances/{id}
   const res = await axios.get(`${BASE_URL}/api/v2/instances/${instanceId}`, tdConfig());
   return res.data;
   
 }
 
 async function startInstance(instanceId) {
-  // Simple mock mode when API key is not configured, so you can demo without real calls.
   if (!API_KEY) {
     console.log('[tensordock] mock start for instance', instanceId);
     return {
